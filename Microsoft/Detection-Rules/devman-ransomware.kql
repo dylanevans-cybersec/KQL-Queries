@@ -1,6 +1,9 @@
-// DevMan Ransomware  Detection Query
-// NRT detection of DragonForce ransomware .devman variant. Combines suspicious indicators from the same process.
-// Based on IOCs from https://any.run/cybersecurity-blog/devman-ransomware-analysis/
+// Author: Dylan Evans (Decksy)
+// Date: 2026-05-04
+// Description: Near-real-time detection of the .devman variant of DragonForce ransomware. Alerts when a file IOC and a Restart Manager registry or mutex indicator come from the same process within 60 seconds.
+// TTPs: T1486
+// Observed Threat Actors: DragonForce
+// References: https://any.run/cybersecurity-blog/devman-ransomware-analysis/
 
 let lookbackWindow = 5m; // Define the lookback window for NRT detection
 let fileActivity = DeviceFileEvents

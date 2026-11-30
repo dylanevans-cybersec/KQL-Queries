@@ -1,3 +1,9 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-06
+// Description: Detects Tangerine Turkey cryptominer activity: wscript running x######.vbs or .bat files, and printui.exe or printui.dll written to the fake 'C:\Windows \System32' folder (with a trailing space). Alerts when a device shows more than one type of this activity in 7 days.
+// TTPs: T1091, T1059.005, T1036.005, T1574.001, T1496
+// Observed Threat Actors: Tangerine Turkey
+
 DeviceProcessEvents
 | where Timestamp > ago(7d)
 | where (ProcessCommandLine matches regex @"[xX]\d{6}\.vbs" and ProcessCommandLine has "wscript") or (InitiatingProcessFileName =~ "wscript.exe" and ProcessCommandLine matches regex @"[xX]\d{6}\.bat")

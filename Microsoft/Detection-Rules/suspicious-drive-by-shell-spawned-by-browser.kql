@@ -1,4 +1,8 @@
-// detect command shell execution from popular browser executables
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-01
+// Description: Detects cmd.exe or PowerShell launched by a web browser that then makes a network connection, which can indicate a drive-by compromise.
+// TTPs: T1189, T1059.001, T1059.003
+// Observed Threat Actors: N/A
 
 let browserProcesses = dynamic(["chrome.exe", "firefox.exe", "msedge.exe", "iexplore.exe"]); //expand on this with additional executable names if required
 let shellProcesses = dynamic(["cmd.exe", "powershell.exe"]);

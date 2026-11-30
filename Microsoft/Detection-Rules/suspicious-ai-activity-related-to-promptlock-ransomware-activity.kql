@@ -1,7 +1,10 @@
-// Title: Suspicious AI activity related to PromptLock Ransomware Activity
-// Description: Detects activity related to the PromptLock ransomware, which leverages the Ollama AI API and is written in Go. This rule looks for network connections to the Ollama service and related process executions.
-// Author: Dylan Evans (detections.ai/user/Decksy), https://github.com/dylanevans-cybersec/KQL-Queries
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-31
+// Description: Detects activity related to PromptLock ransomware, which is written in Go and uses the Ollama AI API. Looks for connections to the Ollama port or Ollama URLs from Go clients and common tools, and for Ollama in process command lines.
+// TTPs: T1486
+// Observed Threat Actors: N/A
 // References: https://x.com/ESETresearch/status/1960365364300087724
+
 let timeframe = 24h;
 let ollama_port = 11434;
 let common_tools = dynamic(["go.exe", "curl.exe", "wget.exe", "python.exe", "python3.exe", "powershell.exe", "pwsh.exe"]);

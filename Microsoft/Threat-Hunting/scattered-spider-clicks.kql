@@ -1,3 +1,10 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-01
+// Description: Hunts for network connections, delivered emails, Safe Links clicks and Teams messages involving domain patterns Scattered Spider uses for phishing.
+// TTPs: T1566.002, T1583.001
+// Observed Threat Actors: Scattered Spider
+// References: https://www.cisa.gov/sites/default/files/2025-07/aa23-320a-scattered-spider_1.pdf
+
 let SSDomains = dynamic(["-servicedesk.", "-okta.", "-sso.", "-cms.", "-helpdesk.", "oktalogin-"]); // domains from https://www.cisa.gov/sites/default/files/2025-07/aa23-320a-scattered-spider_1.pdf
 DeviceNetworkEvents
 | where RemoteUrl has_any (SSDomains)

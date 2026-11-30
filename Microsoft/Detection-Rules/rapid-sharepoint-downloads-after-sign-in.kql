@@ -1,3 +1,9 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-01
+// Description: Detects bulk SharePoint file downloads that start within 10 seconds of a successful sign-in from an unregistered device, from the same IP address.
+// TTPs: T1530, T1213.002, T1078.004
+// Observed Threat Actors: N/A
+
 let TimeRange = 90d; // Define time range
 let TimeWindow = 10s; // Time window for correlation
 let MinDownloads = 3; // Minimum downloads to trigger alert

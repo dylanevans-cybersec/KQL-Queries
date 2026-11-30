@@ -1,3 +1,9 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-01
+// Description: Finds Teams chat messages sent by internal users in the last day to external recipients not seen in the previous 7 days.
+// TTPs: T1567
+// Observed Threat Actors: N/A
+
 let LookbackPeriod = 7d; //define the period to check for known external senders
 let RecentPeriod = 1d; //define the period to check for new external senders
 let internalDomains = IdentityInfo

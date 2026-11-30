@@ -1,6 +1,9 @@
-//Hunting Query for Defender XDR
-//Author: Dylan Evans
-//This rule performs threat hunting across Microsoft Defender for Office 365 and Microsoft Defender for Endpoint datasets to track a suspect email (by subject keyword)
+// Author: Dylan Evans (Decksy)
+// Date: 2026-11-27
+// Description: Traces a suspect email by subject keyword across Defender for Office 365 and Defender for Endpoint: delivery, post-delivery actions, link clicks, and attachments written to or run on devices. Ranks each recipient by the worst outcome.
+// TTPs: T1566.001, T1566.002, T1204.001, T1204.002
+// Observed Threat Actors: N/A
+
 //I would recommend saving it as a function with Lookback and SubjectKeyword as parameters. 
 //First remove the first two lines of the query , set Lookback to 'timespan' with a default of 30d, and SubjectKeyword to string with no default.
 //I have it named as 'emailThreatHunt' in my functions, which means I only need to type: emailThreatHunt("subject") to get all the email actions, links clicked, attachments downloaded/executed in one query

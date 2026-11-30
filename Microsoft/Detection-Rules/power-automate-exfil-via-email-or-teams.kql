@@ -1,6 +1,8 @@
-//Title: Exfil via Email/Teams using Power Automate (Microsoft Flow)
-// Description: This rule detects the creation of new Microsoft Power Automate flows that are configured to use connectors capable of exfiltrating data via email or collaboration platforms like Microsoft Teams. It specifically looks for flows created with connectors which could indicate an attempt to send sensitive information outside the organization.
-// Author: Dylan Evans (detections.ai/user/Decksy), https://github.com/dylanevans-cybersec/KQL-Queries
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-07
+// Description: Detects new Power Automate flows that use email or Teams connectors (such as Outlook, Gmail, SMTP or SendGrid) that could be used to send data out of the organisation.
+// TTPs: T1020, T1567
+// Observed Threat Actors: N/A
 
 CloudAppEvents
 | where Timestamp > ago(7d)  // Change to suit your environment/risk appetite

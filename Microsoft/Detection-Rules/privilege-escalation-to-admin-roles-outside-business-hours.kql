@@ -1,3 +1,9 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-01
+// Description: Detects users added to admin or management roles in Entra ID outside business hours (weekends, or before 07:00 or after 18:00 local time).
+// TTPs: T1098.003, T1078.004
+// Observed Threat Actors: N/A
+
 let businessHoursStart = 7*60;  // edit the leading number as your business start time. This is limited to hour, in 24 hour format i.e. the HH in HH:MM:SS
 let businessHoursEnd = 18*60;   // edit the leading number as your business end time. This is limited to hour, in 24 hour format i.e. the HH in HH:MM:SS
 AuditLogs

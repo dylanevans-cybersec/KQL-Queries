@@ -1,3 +1,9 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-01
+// Description: Detects ping.exe run with a payload size over 1024 bytes (-l), which can be used to exfiltrate data over ICMP.
+// TTPs: T1048.003
+// Observed Threat Actors: N/A
+
 DeviceProcessEvents
 | where FileName =~ "ping.exe"
 | where ProcessCommandLine has_any("-l", "/l")

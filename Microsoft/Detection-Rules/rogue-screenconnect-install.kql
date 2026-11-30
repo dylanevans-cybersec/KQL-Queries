@@ -1,3 +1,9 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2026-11-12
+// Description: Detects ScreenConnect client files with an instance ID not seen on any device in the previous 30 days, which can indicate an unauthorised ScreenConnect install.
+// TTPs: T1219
+// Observed Threat Actors: N/A
+
 let baselineWindow = 30d;
 let detectionWindow = 1h;
 let extraction = (p:string) {

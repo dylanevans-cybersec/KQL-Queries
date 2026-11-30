@@ -1,4 +1,4 @@
-// Author: Dylan Evans (detections.ai/user/decksy), (github.com/dylanevans-cybersec/KQL-Queries)
+// Author: Dylan Evans (Decksy)
 // Date: 2025-11-02
 // Description: Detects connections to blockchain APIs that are indicators of new EtherHiding techniques used by UNC5342 to retrieve malicious payloads.
 // TTPs: T1102.002, T1566.002

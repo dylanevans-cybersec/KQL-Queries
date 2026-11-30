@@ -1,6 +1,9 @@
-// Title: Network Connection to Dynamic DNS Subdomain
-// Description: This rule detects network connections to known dynamic DNS (DDNS) subdomains.
-// Author: Dylan Evans (detections.ai/user/Decksy), https://github.com/dylanevans-cybersec/KQL-Queries
+// Author: Dylan Evans (Decksy)
+// Date: 2025-09-09
+// Description: Detects network connections to subdomains of known dynamic DNS providers such as DuckDNS and No-IP.
+// TTPs: T1568
+// Observed Threat Actors: N/A
+
 DeviceNetworkEvents
 // | where ActionType in ("ConnectionSuccess", "ConnectionRequest", "ConnectionAttempt") //uncomment to see ONLY successful or partial connections
 | where RemoteUrl matches regex @".*\.(duckdns\.org|publicvm\.com|ddns\.net|hopto\.org|zapto\.org|serveftp\.com|servegame\.com|myftp\.org|myvnc\.com|gotdns\.ch|3utilities\.com|bounceme\.net|freedynamicdns\.org|freedynamicdns\.net|freeddns\.org)$" //hard coded, can come from external source as well provided its in the same format.

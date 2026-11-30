@@ -1,6 +1,8 @@
-//Title: Unusual User Activity from an Unusual Location
-// Description: This rule identifies unusual activity from locations not previously observed for a user within a defined lookback period. It leverages Microsoft Entra ID (Azure AD) Behavior Analytics and SigninLogs to baseline legitimate user locations and filter out trusted devices/IPs. The rule flags unusual activity where the source IP location is new for the user and exceeds a configurable threshold of 'unusual' behavior indicators, while also excluding specified trusted countries.
-// Author: Dylan Evans (detections.ai/user/Decksy), https://github.com/dylanevans-cybersec/KQL-Queries
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-31
+// Description: Detects UEBA activity from a country not seen for the user in the previous 14 days with at least 10 unusual-activity indicators. Excludes trusted countries and IPs the user has signed in from on a trusted device or with MFA.
+// TTPs: T1078.004
+// Observed Threat Actors: N/A
 
 let baselineUnusualEvents = 10; //adjust this, lower = more sensitive/more results
 let lookbackTime = ago(14d); //lookback time, generally the longer this is, the more records are checked against legit sources so results in less hits.

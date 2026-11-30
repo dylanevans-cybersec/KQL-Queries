@@ -1,6 +1,9 @@
-// High Volume Screenshot Activity Detection
-// Detects processes making an unusually high number of screenshots in the set timeframe
-// Created by Dylan Evans (detections.ai/user/decksy)
+// Author: Dylan Evans (Decksy)
+// Date: 2025-08-05
+// Description: Detects devices with an unusually high number of screenshots in the set timeframe.
+// TTPs: T1113
+// Observed Threat Actors: N/A
+
 let TimeWindow = 24h; // Adjust lookback time 
 let ScreenshotThreshold = 7; // Adjust based on environment
 DeviceEvents
