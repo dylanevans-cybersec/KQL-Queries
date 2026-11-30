@@ -1,13 +1,9 @@
-🛡️ Threat Hunting & Analytic Rule KQL Repository
-Welcome to my personal repository for Kusto Query Language (KQL) queries focused on threat hunting and analytic rule development!
+# KQL queries for threat hunting and analytic rules
 
-🚀 Purpose
-This repository serves as a centralized collection for KQL queries I develop and refine for various security operations tasks, including:
+This is my personal collection of Kusto Query Language (KQL) queries for security operations. I write and refine them for three kinds of work:
 
-Proactive Threat Hunting: Identifying suspicious activities and potential threats that may bypass existing security controls.
+- Threat hunting, to find suspicious activity that existing security controls may have missed.
+- Analytic rules, so a SIEM such as Microsoft Sentinel can flag malicious behaviour automatically.
+- Incident response, where having a query ready speeds up exploring the data during an investigation.
 
-Analytic Rule Development: Creating robust detection rules for Security Information and Event Management (SIEM) systems (e.g., Microsoft Sentinel) to automatically flag malicious behavior.
-
-Incident Response: Assisting with investigations by providing quick access to queries for data exploration and analysis.
-
-My goal is to continuously build, test, and improve these queries to enhance detection capabilities and streamline security investigations.
+I keep testing and improving these queries as I use them, to get better detections and quicker investigations.
