@@ -1,0 +1,18 @@
+// PtT_TicketTrail
+//    Every use of one Kerberos ticket: which IP, which device MDI
+//    attributed it to, and which service it was used for.
+//    Parameters: TicketHash:string, StartTime:datetime, EndTime:datetime
+// ---------------------------------------------------------------------
+IdentityLogonEvents
+| where Timestamp between (StartTime .. EndTime)
+| extend AF = parse_json(AdditionalFields)
+| where tostring(AF.RequestTicketHash) == TicketHash
+     or tostring(AF.ResponseTicketHash) == TicketHash
+| project Timestamp, AccountName, ActionType, LogonType, Protocol,
+          MdiDevice = DeviceName, IPAddress,
+          Spns = tostring(AF.Spns),
+          Target = tostring(AF["TARGET_OBJECT.DEVICE"]),
+          TicketStart = tostring(AF.TicketStartTime),
+          TicketEnd = tostring(AF.TicketEndTime),
+          RenewUntil = tostring(AF.TicketRenewUntil)
+| order by Timestamp asc

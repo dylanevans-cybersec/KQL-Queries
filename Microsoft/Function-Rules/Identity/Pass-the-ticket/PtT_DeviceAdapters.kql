@@ -1,0 +1,14 @@
+//PtT_DeviceAdapters
+//    Adapter state and IPs for the devices involved. Look for a Down
+//    Wi-Fi adapter still listing the alert IP (stale record).
+//    Parameters: Devices:dynamic, StartTime:datetime, EndTime:datetime
+// ---------------------------------------------------------------------
+DeviceNetworkInfo
+| where Timestamp between (StartTime .. EndTime)
+| where DeviceName has_any (Devices)
+| mv-expand IP = parse_json(IPAddresses)
+| extend IPAddress = tostring(IP.IPAddress), AddressType = tostring(IP.AddressType)
+| where AddressType != "LinkLocal" and IPAddress !startswith "fe80"
+| project Timestamp, DeviceName, NetworkAdapterType, NetworkAdapterStatus,
+          IPAddress, SubnetPrefix = toint(IP.SubnetPrefix), MacAddress, DefaultGateways
+| order by DeviceName asc, Timestamp asc

@@ -1,0 +1,13 @@
+//PtT_IpOwner
+//    Which device was actually sending traffic from an IP around a
+//    point in time. This is the deciding check for a PtT alert.
+//    Parameters: TargetIP:string, AtTime:datetime, WindowMinutes:int
+// ---------------------------------------------------------------------
+DeviceNetworkEvents
+| where Timestamp between ((AtTime - WindowMinutes * 1m) .. (AtTime + WindowMinutes * 1m))
+| where LocalIP == TargetIP
+| summarize Events = count(), First = min(Timestamp), Last = max(Timestamp),
+            Processes = make_set(InitiatingProcessFileName, 10),
+            RemoteIPs = make_set(RemoteIP, 10)
+            by DeviceName
+| order by First asc

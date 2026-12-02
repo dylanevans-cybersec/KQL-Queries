@@ -1,0 +1,33 @@
+//PtT_TriageMultiSource
+//    Hunting / bulk triage. Finds Kerberos tickets used from more than
+//    one IP, then checks which device Defender for Endpoint saw on each
+//    IP at that minute. MdiMatchesEdr = false on a non-source IP means
+//    MDI likely misresolved the device (probable false positive).
+//    Parameters: Lookback:timespan, Account:string ("" for all)
+// ---------------------------------------------------------------------
+let Uses = IdentityLogonEvents
+    | where Timestamp > ago(Lookback)
+    | where Protocol == "Kerberos" and isnotempty(IPAddress)
+    | where Account == "" or AccountName =~ Account
+    | extend AF = parse_json(AdditionalFields)
+    | extend TicketHash = tostring(AF.RequestTicketHash), Spns = tostring(AF.Spns)
+    | where isnotempty(TicketHash);
+let MultiIp = Uses
+    | summarize IpCount = dcount(IPAddress) by TicketHash
+    | where IpCount > 1;
+let Suspect = Uses
+    | join kind=inner MultiIp on TicketHash
+    | project Timestamp, AccountName, TicketHash, IPAddress, MdiDevice = DeviceName, Spns;
+let SuspectIPs = Suspect | distinct IPAddress;
+let EdrSeen = DeviceNetworkEvents
+    | where Timestamp > ago(Lookback)
+    | where LocalIP in (SuspectIPs)
+    | summarize by LocalIP, EdrDevice = DeviceName, Minute = bin(Timestamp, 1m);
+Suspect
+| extend Minute = bin(Timestamp, 1m)
+| join kind=leftouter EdrSeen on $left.IPAddress == $right.LocalIP, Minute
+| summarize EdrDevices = make_set_if(EdrDevice, isnotempty(EdrDevice))
+            by Timestamp, AccountName, TicketHash, IPAddress, MdiDevice, Spns
+| extend MdiMatchesEdr = iff(array_length(EdrDevices) == 0, "no EDR data",
+                         iff(set_has_element(EdrDevices, MdiDevice), "yes", "NO"))
+| order by TicketHash asc, Timestamp asc
