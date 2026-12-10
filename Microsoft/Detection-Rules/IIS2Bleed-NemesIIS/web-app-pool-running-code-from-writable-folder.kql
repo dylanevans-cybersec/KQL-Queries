@@ -1,0 +1,29 @@
+// -------------------------------------------------------------------------------------
+// IIS app pool runs or sideloads code from a user-writable folder
+// Severity: High | MITRE: T1574.002 (DLL side-loading), T1036.005 (masquerading), T1105
+// Description: An IIS application pool identity launched a program, or loaded a DLL, from a
+//   user-writable folder (C:\Users\Public, ProgramData, Windows\Temp, PerfLogs, inetpub\temp).
+//   Web worker processes have no reason to run code from these folders. This is the payload
+//   stage after web exploitation: a dropped loader starting, and the malicious DLL it sideloads.
+//   The Stage column shows which behaviour fired. One attack usually raises both stages a
+//   moment apart, so expect paired alerts.
+// Tuning: DLL loads are higher volume. If a legitimate app pool runs tools from ProgramData,
+//   exclude it by FolderPath and SHA256 after baselining.
+// -------------------------------------------------------------------------------------
+let WritableFolders = @"(?i)^[a-z]:\\(users\\public|programdata|windows\\temp|perflogs|inetpub\\temp)\\";
+union
+( DeviceProcessEvents
+  | where Timestamp > ago(1h)
+  | where FolderPath matches regex WritableFolders
+  | where AccountDomain =~ "IIS APPPOOL" or InitiatingProcessAccountDomain =~ "IIS APPPOOL"
+      or (AccountName =~ "network service" and InitiatingProcessParentFileName =~ "w3wp.exe")
+  | extend Stage = "Process launched from writable folder" ),
+( DeviceImageLoadEvents
+  | where Timestamp > ago(1h)
+  | where FolderPath matches regex WritableFolders
+  | where InitiatingProcessFolderPath matches regex WritableFolders
+  | where InitiatingProcessAccountDomain =~ "IIS APPPOOL"
+  | extend Stage = "DLL sideloaded from writable folder" )
+| project Timestamp, DeviceId, DeviceName, ReportId, Stage, FileName, FolderPath, SHA256,
+          ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessFolderPath,
+          InitiatingProcessCommandLine, InitiatingProcessAccountDomain, InitiatingProcessAccountName

@@ -1,0 +1,15 @@
+// -------------------------------------------------------------------------------------
+// Defender AV detection of IIS web shell / IIS hijack malware
+// Severity: Medium | MITRE: T1190, T1505.003
+// In one case, Defender detected HijackIISServer.A and SuspWebShellz.AC!MTB command lines and
+// blocked them. However, these were low severity alerts and did not trigger the on-call alerts
+// configured for medium/high severity.
+// -------------------------------------------------------------------------------------
+DeviceEvents
+| where Timestamp > ago(1h)
+| where ActionType == "AntivirusDetection"
+| extend ThreatName = tostring(parse_json(AdditionalFields).ThreatName)
+| where InitiatingProcessFileName =~ "w3wp.exe" or InitiatingProcessParentFileName =~ "w3wp.exe"
+    or ThreatName has_any ("HijackIISServer","SuspWebShellz","WebShell","Webshell","ChopperWebshell")
+| project Timestamp, DeviceId, DeviceName, ReportId, ThreatName, FileName, FolderPath,
+          InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName

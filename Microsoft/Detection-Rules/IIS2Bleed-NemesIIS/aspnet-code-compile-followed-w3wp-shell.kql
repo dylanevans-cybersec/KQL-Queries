@@ -1,0 +1,22 @@
+// -------------------------------------------------------------------------------------
+// NemesIIS sequence: ASP.NET compiles code, then the same w3wp.exe spawns a shell
+// Severity: High | MITRE: T1190, T1059
+// Exploitation forces ASP.NET to compile attacker code (vbc.exe/csc.exe in
+// Temporary ASP.NET Files). A shell from the same worker within seconds is the payload running.
+// Note: device telemetry can miss some vbc.exe events, so run this alongside IIS-worker-recon-download-archive-tools.kql
+// -------------------------------------------------------------------------------------
+let Window = 2m;
+let Compiles = DeviceProcessEvents
+    | where Timestamp > ago(1h)
+    | where InitiatingProcessFileName =~ "w3wp.exe"
+    | where FileName in~ ("vbc.exe","csc.exe")
+    | where ProcessCommandLine has "Temporary ASP.NET Files"
+    | project CompileTime = Timestamp, DeviceId, W3wpPid = InitiatingProcessId, CompileCommandLine = ProcessCommandLine;
+DeviceProcessEvents
+| where Timestamp > ago(1h)
+| where InitiatingProcessFileName =~ "w3wp.exe"
+| where FileName in~ ("cmd.exe","powershell.exe","pwsh.exe","whoami.exe","certutil.exe","curl.exe")
+| join kind=inner Compiles on DeviceId, $left.InitiatingProcessId == $right.W3wpPid
+| where Timestamp between (CompileTime .. (CompileTime + Window))
+| summarize arg_max(CompileTime, CompileCommandLine)
+    by Timestamp, DeviceId, DeviceName, ReportId, AccountName, FileName, ProcessCommandLine, InitiatingProcessCommandLine
