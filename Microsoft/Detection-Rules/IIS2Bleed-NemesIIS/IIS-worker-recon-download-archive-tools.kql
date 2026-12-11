@@ -4,12 +4,13 @@
 // Catches: whoami, tasklist, findstr, curl, tar, certutil launched by w3wp.exe,
 //          directly or through a cmd.exe/powershell.exe that w3wp.exe started.
 // -------------------------------------------------------------------------------------
+let Lookback = 1h;
 let ReconAndTransferTools = dynamic([
     "whoami.exe","tasklist.exe","findstr.exe","systeminfo.exe","ipconfig.exe","net.exe","net1.exe",
     "nltest.exe","quser.exe","qwinsta.exe","hostname.exe","netstat.exe","wmic.exe",
     "curl.exe","certutil.exe","bitsadmin.exe","tar.exe","expand.exe","mshta.exe","rundll32.exe","regsvr32.exe"]);
 DeviceProcessEvents
-| where Timestamp > ago(1h)
+| where Timestamp > ago(Lookback)
 | where FileName in~ (ReconAndTransferTools)
 | where InitiatingProcessFileName =~ "w3wp.exe"
     or (InitiatingProcessParentFileName =~ "w3wp.exe"

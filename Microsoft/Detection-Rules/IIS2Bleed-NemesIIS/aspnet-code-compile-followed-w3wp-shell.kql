@@ -6,14 +6,15 @@
 // Note: device telemetry can miss some vbc.exe events, so run this alongside IIS-worker-recon-download-archive-tools.kql
 // -------------------------------------------------------------------------------------
 let Window = 2m;
+let Lookback = 1h;
 let Compiles = DeviceProcessEvents
-    | where Timestamp > ago(1h)
+    | where Timestamp > ago(Lookback)
     | where InitiatingProcessFileName =~ "w3wp.exe"
     | where FileName in~ ("vbc.exe","csc.exe")
     | where ProcessCommandLine has "Temporary ASP.NET Files"
     | project CompileTime = Timestamp, DeviceId, W3wpPid = InitiatingProcessId, CompileCommandLine = ProcessCommandLine;
 DeviceProcessEvents
-| where Timestamp > ago(1h)
+| where Timestamp > ago(Lookback)
 | where InitiatingProcessFileName =~ "w3wp.exe"
 | where FileName in~ ("cmd.exe","powershell.exe","pwsh.exe","whoami.exe","certutil.exe","curl.exe")
 | join kind=inner Compiles on DeviceId, $left.InitiatingProcessId == $right.W3wpPid

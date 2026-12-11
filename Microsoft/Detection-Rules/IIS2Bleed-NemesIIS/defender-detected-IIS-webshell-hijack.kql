@@ -5,8 +5,9 @@
 // blocked them. However, these were low severity alerts and did not trigger the on-call alerts
 // configured for medium/high severity.
 // -------------------------------------------------------------------------------------
+let Lookback = 1h;
 DeviceEvents
-| where Timestamp > ago(1h)
+| where Timestamp > ago(Lookback)
 | where ActionType == "AntivirusDetection"
 | extend ThreatName = tostring(parse_json(AdditionalFields).ThreatName)
 | where InitiatingProcessFileName =~ "w3wp.exe" or InitiatingProcessParentFileName =~ "w3wp.exe"

@@ -12,14 +12,15 @@
 // -------------------------------------------------------------------------------------
 let WritableFolders = @"(?i)^[a-z]:\\(users\\public|programdata|windows\\temp|perflogs|inetpub\\temp)\\";
 union
+let Lookback = 1h;
 ( DeviceProcessEvents
-  | where Timestamp > ago(1h)
+  | where Timestamp > ago(Lookback)
   | where FolderPath matches regex WritableFolders
   | where AccountDomain =~ "IIS APPPOOL" or InitiatingProcessAccountDomain =~ "IIS APPPOOL"
       or (AccountName =~ "network service" and InitiatingProcessParentFileName =~ "w3wp.exe")
   | extend Stage = "Process launched from writable folder" ),
 ( DeviceImageLoadEvents
-  | where Timestamp > ago(1h)
+  | where Timestamp > ago(Lookback)
   | where FolderPath matches regex WritableFolders
   | where InitiatingProcessFolderPath matches regex WritableFolders
   | where InitiatingProcessAccountDomain =~ "IIS APPPOOL"
