@@ -1,6 +1,6 @@
 // Author: Dylan Evans (Decksy)
 // Date: 2026-12-11
-// Description: Detects an IIS application pool identity launching a program, or loading a DLL, from a user-writable folder (C:\Users\Public, ProgramData, Windows\Temp, PerfLogs, inetpub\temp). Web worker processes have no reason to run code from these folders, so this is the payload stage after web exploitation: a dropped loader starting, and the malicious DLL it sideloads. Suggested severity: High.
+// Description: Detects an IIS application pool identity launching a program, or loading a DLL, from a user-writable folder (C:\Users\Public, ProgramData, Windows\Temp, PerfLogs, inetpub\temp). Web worker processes have little reason to run code from these folders, so this is likely the payload stage after web exploitation: a dropped loader starting, and the malicious DLL it sideloads. Suggested severity: High.
 // TTPs: T1574.002, T1036.005, T1105
 // Observed Threat Actors: N/A
 
