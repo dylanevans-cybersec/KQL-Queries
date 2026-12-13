@@ -1,18 +1,14 @@
-// -------------------------------------------------------------------------------------
-// IIS app pool runs or sideloads code from a user-writable folder
-// Severity: High | MITRE: T1574.002 (DLL side-loading), T1036.005 (masquerading), T1105
-// Description: An IIS application pool identity launched a program, or loaded a DLL, from a
-//   user-writable folder (C:\Users\Public, ProgramData, Windows\Temp, PerfLogs, inetpub\temp).
-//   Web worker processes have no reason to run code from these folders. This is the payload
-//   stage after web exploitation: a dropped loader starting, and the malicious DLL it sideloads.
-//   The Stage column shows which behaviour fired. One attack usually raises both stages a
-//   moment apart, so expect paired alerts.
-// Tuning: DLL loads are higher volume. If a legitimate app pool runs tools from ProgramData,
-//   exclude it by FolderPath and SHA256 after baselining.
-// -------------------------------------------------------------------------------------
+// Author: Dylan Evans (Decksy)
+// Date: 2026-12-11
+// Description: Detects an IIS application pool identity launching a program, or loading a DLL, from a user-writable folder (C:\Users\Public, ProgramData, Windows\Temp, PerfLogs, inetpub\temp). Web worker processes have no reason to run code from these folders, so this is the payload stage after web exploitation: a dropped loader starting, and the malicious DLL it sideloads. Suggested severity: High.
+// TTPs: T1574.002, T1036.005, T1105
+// Observed Threat Actors: N/A
+
+// The Stage column shows which behaviour fired. One attack usually raises both stages a moment apart, so expect paired alerts.
+// Tuning: DLL loads are higher volume. If a legitimate app pool runs tools from ProgramData, exclude it by FolderPath and SHA256 after baselining.
 let WritableFolders = @"(?i)^[a-z]:\\(users\\public|programdata|windows\\temp|perflogs|inetpub\\temp)\\";
-union
 let Lookback = 1h;
+union
 ( DeviceProcessEvents
   | where Timestamp > ago(Lookback)
   | where FolderPath matches regex WritableFolders

@@ -1,10 +1,9 @@
-// -------------------------------------------------------------------------------------
-// Defender AV detection of IIS web shell / IIS hijack malware
-// Severity: Medium | MITRE: T1190, T1505.003
-// In one case, Defender detected HijackIISServer.A and SuspWebShellz.AC!MTB command lines and
-// blocked them. However, these were low severity alerts and did not trigger the on-call alerts
-// configured for medium/high severity.
-// -------------------------------------------------------------------------------------
+// Author: Dylan Evans (Decksy)
+// Date: 2026-12-11
+// Description: Detects Defender antivirus detections of IIS web shell or IIS hijack malware, or any antivirus detection involving w3wp.exe. In one case, Defender detected HijackIISServer.A and SuspWebShellz.AC!MTB command lines and blocked them. However, these were low severity alerts and did not trigger the on-call alerts configured for medium/high severity. Suggested severity: Medium.
+// TTPs: T1190, T1505.003
+// Observed Threat Actors: N/A
+
 let Lookback = 1h;
 DeviceEvents
 | where Timestamp > ago(Lookback)

@@ -1,10 +1,10 @@
-// -------------------------------------------------------------------------------------
-// NemesIIS sequence: ASP.NET compiles code, then the same w3wp.exe spawns a shell
-// Severity: High | MITRE: T1190, T1059
-// Exploitation forces ASP.NET to compile attacker code (vbc.exe/csc.exe in
-// Temporary ASP.NET Files). A shell from the same worker within seconds is the payload running.
+// Author: Dylan Evans (Decksy)
+// Date: 2026-12-11
+// Description: Detects the NemesIIS exploitation sequence: ASP.NET compiles attacker code (vbc.exe or csc.exe in Temporary ASP.NET Files), then the same w3wp.exe spawns a shell within 2 minutes, which is the payload running. Suggested severity: High.
+// TTPs: T1190, T1059
+// Observed Threat Actors: N/A
+
 // Note: device telemetry can miss some vbc.exe events, so run this alongside IIS-worker-recon-download-archive-tools.kql
-// -------------------------------------------------------------------------------------
 let Window = 2m;
 let Lookback = 1h;
 let Compiles = DeviceProcessEvents
