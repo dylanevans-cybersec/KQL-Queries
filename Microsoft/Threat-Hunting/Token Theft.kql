@@ -1,0 +1,16 @@
+// Author: Dylan Evans (Decksy)
+// Date: 2026-12-21
+// Description: Gives investigators an easier view of Entra sign-in logs during token theft investigations. Lists every sign-in that used a token ID the target user has used at least twice, so a token replayed from a new IP address, device or location stands out.
+// TTPs: T1528, T1550.001
+// Observed Threat Actors: N/A
+
+let TargetUser = ""; //enter TargetUser AccountUpnUPN or username here
+let susToken = union EntraId*
+| where AccountUpn contains TargetUser
+| summarize count() by UniqueTokenId
+| where count_ >= 2
+| project UniqueTokenId;
+union EntraId*
+| where UniqueTokenId has_any(susToken)
+| project Timestamp, AccountUpn, DeviceName, IPAddress, UserAgent, Country, City, Application, ErrorCode, UniqueTokenId
+| sort by UniqueTokenId, Timestamp
