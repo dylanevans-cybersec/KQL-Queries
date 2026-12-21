@@ -4,28 +4,35 @@
 // TTPs: T1567
 // Observed Threat Actors: N/A
 
-let LookbackPeriod = 7d; //define the period to check for known external senders
-let RecentPeriod = 1d; //define the period to check for new external senders
-let internalDomains = IdentityInfo
-| distinct Domain = tostring(split(AccountUpn, "@")[1]); //define internal user domains
-let ExternalRecipientsLastWeek = 
-MessageEvents
+let LookbackPeriod = 7d;  // known-address baseline window
+let RecentPeriod = 1d;    // window to check for new external recipients
+let internalDomains = toscalar(
+    IdentityInfo
+    | where isnotempty(AccountUpn)
+    | summarize make_set(tolower(tostring(split(AccountUpn, "@")[1])))
+);
+// Every address (sender or recipient) seen in the baseline window.
+let KnownAddresses = MessageEvents
 | where Timestamp between (ago(LookbackPeriod + RecentPeriod) .. ago(RecentPeriod))
 | mv-expand RecipientDetails
-| extend Recipient = parse_json(RecipientDetails)
-| extend RecipientSmtpAddress = tostring(Recipient.RecipientSmtpAddress)
-| where not(SenderEmailAddress has_any (internalDomains)) //only return check messages where the sender of the message is external
-| summarize by RecipientSmtpAddress;
-let ExternalRecipientsToday = 
+| extend Party = pack_array(
+    tolower(SenderEmailAddress),
+    tolower(tostring(RecipientDetails.RecipientSmtpAddress)))
+| mv-expand Party to typeof(string)
+| where isnotempty(Party)
+| distinct RecipientSmtpAddress = Party;
+// Outbound chat from internal senders to external recipients in the recent window.
 MessageEvents
 | where Timestamp >= ago(RecentPeriod)
+| where ThreadType == "chat"  // remove to cover all Teams events
 | mv-expand RecipientDetails
-| extend Recipient = parse_json(RecipientDetails)
-| extend RecipientSmtpAddress = tostring(Recipient.RecipientSmtpAddress)
-| where not(RecipientSmtpAddress has_any (internalDomains))
-| where SenderEmailAddress has_any (internalDomains)
-| where ThreadType == "chat" //only check chat messages, remove this line to check all teams events
-| project Timestamp, Subject, ThreadName, SenderEmailAddress, RecipientSmtpAddress;
-ExternalRecipientsToday
-| join kind=anti (ExternalRecipientsLastWeek) on RecipientSmtpAddress
-| project Timestamp, Subject, ThreadName, SenderEmailAddress, NewExternalRecipient = RecipientSmtpAddress;
+| extend RecipientSmtpAddress = tolower(tostring(RecipientDetails.RecipientSmtpAddress)),
+         SenderAddress = tolower(SenderEmailAddress)
+| extend RecipientDomain = tostring(split(RecipientSmtpAddress, "@")[1]),
+         SenderDomain = tostring(split(SenderAddress, "@")[1])
+| where isnotempty(RecipientSmtpAddress)
+| where RecipientDomain !in (internalDomains)  // external recipient
+| where SenderDomain in (internalDomains)      // internal sender
+| join kind=anti KnownAddresses on RecipientSmtpAddress
+| summarize arg_min(Timestamp, Subject, ThreadName, SenderEmailAddress) by NewExternalRecipient = RecipientSmtpAddress
+| project Timestamp, Subject, ThreadName, SenderEmailAddress, NewExternalRecipient
